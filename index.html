@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Dark Messenger - Telegram Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --main-bg: #0a0a0a;
+            --card-bg: #111111;
+            --accent-red: #ff0038;
+            --accent-blue: #0088cc;
+            --accent-green: #00cc88;
+            --accent-purple: #8800cc;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border-color: #333333;
+            --success: #00ff88;
+            --error: #ff3860;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', 'Monaco', monospace;
+        }
+
+        body {
+            background: var(--main-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 0, 56, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(0, 136, 204, 0.1) 0%, transparent 50%);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px var(--accent-red);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent-red);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-purple), var(--accent-blue));
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 0 3px rgba(255, 0, 56, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 56, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .message-type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .message-type-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .message-type-btn:hover {
+            border-color: var(--accent-red);
+            transform: translateY(-3px);
+        }
+
+        .message-type-btn.active {
+            border-color: var(--accent-red);
+            background: rgba(255, 0, 56, 0.1);
+            box-shadow: 0 0 15px rgba(255, 0, 56, 0.3);
+        }
+
+        .message-type-btn i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .result {
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .error {
+            background: rgba(255, 56, 96, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .terminal {
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--success);
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-prompt {
+            color: var(--accent-red);
+        }
+
+        .file-preview {
+            margin-top: 10px;
+            max-width: 200px;
+            max-height: 200px;
+            display: none;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px var(--accent-red);
+            }
+            to {
+                text-shadow: 0 0 20px var(--accent-red), 0 0 30px var(--accent-red);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .message-type-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖</div>
+            <h1 class="title">DARK MESSENGER</h1>
+            <p class="subtitle">Telegram Bot Control Panel</p>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-cogs"></i> Konfigurasi Bot</h2>
+            <div class="form-group">
+                <label for="botToken"><i class="fas fa-key"></i> Bot Token</label>
+                <input type="password" id="botToken" placeholder="Masukkan token bot Telegram Anda" value="YOUR_ACTUAL_BOT_TOKEN_HERE">
+            </div>
+            <div class="form-group">
+                <label for="chatId"><i class="fas fa-user-secret"></i> Target Chat ID</label>
+                <input type="text" id="chatId" placeholder="Masukkan Chat ID target">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-paper-plane"></i> Jenis Pesan</h2>
+            <div class="message-type-grid">
+                <div class="message-type-btn active" data-type="text">
+                    <i class="fas fa-font"></i>
+                    <span>Teks</span>
+                </div>
+                <div class="message-type-btn" data-type="image">
+                    <i class="fas fa-image"></i>
+                    <span>Gambar</span>
+                </div>
+                <div class="message-type-btn" data-type="file">
+                    <i class="fas fa-file"></i>
+                    <span>File</span>
+                </div>
+                <div class="message-type-btn" data-type="sticker">
+                    <i class="fas fa-smile"></i>
+                    <span>Sticker</span>
+                </div>
+                <div class="message-type-btn" data-type="spam">
+                    <i class="fas fa-bomb"></i>
+                    <span>Spam</span>
+                </div>
+            </div>
+
+            <div id="textContent" class="message-content">
+                <div class="form-group">
+                    <label for="messageText"><i class="fas fa-comment"></i> Pesan Teks</label>
+                    <textarea id="messageText" placeholder="Tulis pesan yang ingin dikirim..."></textarea>
+                </div>
+            </div>
+
+            <div id="imageContent" class="message-content hidden">
+                <div class="form-group">
+                    <label for="imageUrl"><i class="fas fa-link"></i> URL Gambar</label>
+                    <input type="text" id="imageUrl" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="imageCaption"><i class="fas fa-comment"></i> Keterangan Gambar (opsional)</label>
+                    <textarea id="imageCaption" placeholder="Keterangan untuk gambar..."></textarea>
+                </div>
+                <img id="imagePreview" class="file-preview" src="" alt="Preview Gambar">
+            </div>
+
+            <div id="fileContent" class="message-content hidden">
+                <div class="form-group">
+                    <label for="fileUrl"><i class="fas fa-link"></i> URL File</label>
+                    <input type="text" id="fileUrl" placeholder="https://example.com/file.pdf">
+                </div>
+                <div class="form-group">
+                    <label for="fileCaption"><i class="fas fa-comment"></i> Keterangan File (opsional)</label>
+                    <textarea id="fileCaption" placeholder="Keterangan untuk file..."></textarea>
+                </div>
+            </div>
+
+            <div id="stickerContent" class="message-content hidden">
+                <div class="form-group">
+                    <label for="stickerId"><i class="fas fa-sticky-note"></i> Sticker ID</label>
+                    <input type="text" id="stickerId" placeholder="Masukkan ID sticker (contoh: CAACAgIAAxkBAAIB...)">
+                    <small>Gunakan @idstickerbot untuk mendapatkan ID sticker</small>
+                </div>
+            </div>
+
+            <div id="spamContent" class="message-content hidden">
+                <div class="form-group">
+                    <label for="spamText"><i class="fas fa-comment"></i> Pesan Spam</label>
+                    <textarea id="spamText" placeholder="Pesan yang akan di-spam..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="spamCount"><i class="fas fa-repeat"></i> Jumlah Spam</label>
+                    <input type="number" id="spamCount" value="10" min="1" max="100">
+                </div>
+            </div>
+
+            <button id="sendButton" class="btn">
+                <i class="fas fa-paper-plane"></i> KIRIM PESAN
+            </button>
+
+            <div id="result" class="result"></div>
+
+            <div class="terminal">
+                <div class="terminal-line"><span class="terminal-prompt">$</span> Sistem siap...</div>
+                <div class="terminal-line"><span class="terminal-prompt">$</span> Menunggu perintah...</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>⚠️ Gunakan dengan bijak. Penulis tidak bertanggung jawab atas penyalahgunaan tool ini.</p>
+            <p>© 2024 Dark Messenger - Telegram Bot Interface</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const messageTypeBtns = document.querySelectorAll('.message-type-btn');
+            const messageContents = document.querySelectorAll('.message-content');
+            const sendButton = document.getElementById('sendButton');
+            const resultDiv = document.getElementById('result');
+            const terminal = document.querySelector('.terminal');
+            const imageUrlInput = document.getElementById('imageUrl');
+            const imagePreview = document.getElementById('imagePreview');
+
+            // Set active message type
+            let activeMessageType = 'text';
+
+            messageTypeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    
+                    // Update active button
+                    messageTypeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update active content
+                    messageContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(`${type}Content`).classList.remove('hidden');
+                    
+                    activeMessageType = type;
+                    addToTerminal(`Jenis pesan diubah ke: ${type}`);
+                });
+            });
+
+            // Image preview
+            imageUrlInput.addEventListener('blur', function() {
+                if (this.value) {
+                    imagePreview.src = this.value;
+                    imagePreview.style.display = 'block';
+                } else {
+                    imagePreview.style.display = 'none';
+                }
+            });
+
+            // Send message
+            sendButton.addEventListener('click', async function() {
+                const botToken = document.getElementById('botToken').value;
+                const chatId = document.getElementById('chatId').value;
+                
+                if (!botToken || botToken === '7206083692:AAEqdurvkgXoDw8dXgtnBVS2Xa0NmHXXtbo') {
+                    showResult('❌ Masukkan token bot yang valid', 'error');
+                    addToTerminal('ERROR: Token bot tidak valid');
+                    return;
+                }
+                
+                if (!chatId) {
+                    showResult('❌ Masukkan Chat ID target', 'error');
+                    addToTerminal('ERROR: Chat ID tidak diisi');
+                    return;
+                }
+                
+                addToTerminal(`Mengirim ${activeMessageType} ke ${chatId}...`);
+                
+                try {
+                    let result;
+                    
+                    switch (activeMessageType) {
+                        case 'text':
+                            const messageText = document.getElementById('messageText').value;
+                            if (!messageText) {
+                                showResult('❌ Pesan teks tidak boleh kosong', 'error');
+                                return;
+                            }
+                            result = await sendTelegramMessage(botToken, chatId, 'sendMessage', {
+                                text: messageText
+                            });
+                            break;
+                            
+                        case 'image':
+                            const imageUrl = document.getElementById('imageUrl').value;
+                            const imageCaption = document.getElementById('imageCaption').value;
+                            if (!imageUrl) {
+                                showResult('❌ URL gambar tidak boleh kosong', 'error');
+                                return;
+                            }
+                            result = await sendTelegramMessage(botToken, chatId, 'sendPhoto', {
+                                photo: imageUrl,
+                                caption: imageCaption
+                            });
+                            break;
+                            
+                        case 'file':
+                            const fileUrl = document.getElementById('fileUrl').value;
+                            const fileCaption = document.getElementById('fileCaption').value;
+                            if (!fileUrl) {
+                                showResult('❌ URL file tidak boleh kosong', 'error');
+                                return;
+                            }
+                            result = await sendTelegramMessage(botToken, chatId, 'sendDocument', {
+                                document: fileUrl,
+                                caption: fileCaption
+                            });
+                            break;
+                            
+                        case 'sticker':
+                            const stickerId = document.getElementById('stickerId').value;
+                            if (!stickerId) {
+                                showResult('❌ Sticker ID tidak boleh kosong', 'error');
+                                return;
+                            }
+                            result = await sendTelegramMessage(botToken, chatId, 'sendSticker', {
+                                sticker: stickerId
+                            });
+                            break;
+                            
+                        case 'spam':
+                            const spamText = document.getElementById('spamText').value;
+                            const spamCount = parseInt(document.getElementById('spamCount').value);
+                            if (!spamText) {
+                                showResult('❌ Pesan spam tidak boleh kosong', 'error');
+                                return;
+                            }
+                            for (let i = 0; i < spamCount; i++) {
+                                await sendTelegramMessage(botToken, chatId, 'sendMessage', {
+                                    text: spamText
+                                });
+                                addToTerminal(`Mengirim spam ${i+1}/${spamCount}...`);
+                                await new Promise(resolve => setTimeout(resolve, 500));
+                            }
+                            result = { ok: true };
+                            break;
+                    }
+                    
+                    if (result && result.ok) {
+                        showResult('✅ Pesan berhasil dikirim!', 'success');
+                        addToTerminal('SUCCESS: Pesan terkirim');
+                    } else {
+                        showResult('❌ Gagal mengirim pesan', 'error');
+                        addToTerminal('ERROR: Gagal mengirim pesan');
+                    }
+                } catch (error) {
+                    showResult(`❌ Error: ${error.message}`, 'error');
+                    addToTerminal(`ERROR: ${error.message}`);
+                }
+            });
+
+            // Telegram API function
+            async function sendTelegramMessage(botToken, chatId, method, params) {
+                const url = `https://api.telegram.org/bot${botToken}/${method}`;
+                const formData = new FormData();
+                
+                formData.append('chat_id', chatId);
+                
+                for (const key in params) {
+                    if (params[key]) {
+                        formData.append(key, params[key]);
+                    }
+                }
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                return await response.json();
+            }
+
+            // Helper functions
+            function showResult(message, type) {
+                resultDiv.textContent = message;
+                resultDiv.className = `result ${type}`;
+                resultDiv.style.display = 'block';
+            }
+
+            function addToTerminal(message) {
+                const line = document.createElement('div');
+                line.className = 'terminal-line';
+                line.innerHTML = `<span class="terminal-prompt">$</span> ${message}`;
+                terminal.appendChild(line);
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+
+            // Initialize
+            addToTerminal('Dark Messenger initialized');
+            addToTerminal('Sistem siap menerima perintah');
+        });
+    </script>
+</body>
+</html>
